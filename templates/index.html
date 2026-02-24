@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pixelify!</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<h1>Pixelify Your Image ✨</h1>
+
+<form id="uploadForm">
+    <input type="file" id="imgInput" accept="image/*">
+
+    <div style="margin-top: 16px;">
+        <label>
+            Pixel Size:
+            <span id="pixelSizeValue">8</span>
+        </label>
+        <input
+            type="range"
+            id="pixelSize"
+            min="2"
+            max="40"
+            value="8"
+        >
+    </div>
+
+    <div style="margin-top: 12px;">
+        <label>
+            Final Upscale:
+            <span id="scaleFactorValue">4</span>
+        </label>
+        <input
+            type="range"
+            id="scaleFactor"
+            min="1"
+            max="8"
+            value="4"
+        >
+    </div>
+
+    <button type="submit" style="margin-top: 16px;">Pixelate</button>
+</form>
+
+<div
+    id="resultContainer"
+    style="margin-top:20px; display:none; justify-content:center;"
+>
+    <img
+        id="resultImg"
+        style="max-width:90%; image-rendering: pixelated;"
+    >
+</div>
+
+<script>
+const pixelSizeSlider = document.getElementById("pixelSize");
+const scaleFactorSlider = document.getElementById("scaleFactor");
+const pixelSizeValue = document.getElementById("pixelSizeValue");
+const scaleFactorValue = document.getElementById("scaleFactorValue");
+const resultImg = document.getElementById("resultImg");
+const resultContainer = document.getElementById("resultContainer");
+
+pixelSizeSlider.addEventListener("input", () => {
+    pixelSizeValue.textContent = pixelSizeSlider.value;
+});
+
+scaleFactorSlider.addEventListener("input", () => {
+    scaleFactorValue.textContent = scaleFactorSlider.value;
+});
+
+document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const file = document.getElementById("imgInput").files[0];
+    if (!file) {
+        return;
+    }
+
+    const form = new FormData();
+    form.append("image", file);
+    form.append("pixel_size", pixelSizeSlider.value);
+    form.append("scale_factor", scaleFactorSlider.value);
+
+    const res = await fetch("/pixelate", {
+        method: "POST",
+        body: form,
+    });
+
+    if (!res.ok) {
+        return;
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+
+    resultImg.src = url;
+    resultContainer.style.display = "flex";
+});
+</script>
+
+</body>
+</html>

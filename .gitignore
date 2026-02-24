@@ -1,0 +1,9 @@
+pyproject.toml
+/.venv/
+/.python-version
+/__pycache__/
+/uv.lock
+requirements.txt
+/train
+/model
+/data
